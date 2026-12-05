@@ -249,6 +249,10 @@ a:focus-visible, button:focus-visible { outline: 1px solid var(--ink); outline-o
 .tile .tile-meta {
   padding-top: 4px;
 }
+.tile .t-caption {
+  display: block;
+  height: 18px;
+}
 .tile .t-client {
   font-family: var(--font-sans);
   font-weight: 400;

@@ -397,6 +397,30 @@
   const mobileTabletMq = window.matchMedia('(max-width: 960px)');
 
   if (lightbox && lightboxImg) {
+    let hasPushedHistory = false;
+    let isClosingViaHistory = false;
+
+    const hideLightbox = () => {
+      lightbox.classList.remove('open');
+      lightbox.setAttribute('aria-hidden', 'true');
+      lightboxImg.src = '';
+      document.body.style.overflow = '';
+    };
+
+    const closeLightbox = () => {
+      if (!lightbox.classList.contains('open')) return;
+      hideLightbox();
+      if (hasPushedHistory) {
+        hasPushedHistory = false;
+        isClosingViaHistory = true;
+        try {
+          history.back();
+        } catch (_) {
+          isClosingViaHistory = false;
+        }
+      }
+    };
+
     document.querySelectorAll('.work-grid .tile .img').forEach(imgBox => {
       imgBox.addEventListener('click', () => {
         if (!mobileTabletMq.matches) return;
@@ -407,20 +431,29 @@
         lightbox.classList.add('open');
         lightbox.setAttribute('aria-hidden', 'false');
         document.body.style.overflow = 'hidden';
+
+        if (!hasPushedHistory) {
+          try {
+            history.pushState({ lightboxOpen: true }, '');
+            hasPushedHistory = true;
+          } catch (_) {}
+        }
       });
     });
-
-    const closeLightbox = () => {
-      if (!lightbox.classList.contains('open')) return;
-      lightbox.classList.remove('open');
-      lightbox.setAttribute('aria-hidden', 'true');
-      lightboxImg.src = '';
-      document.body.style.overflow = '';
-    };
 
     lightbox.addEventListener('click', closeLightbox);
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') closeLightbox();
+    });
+    window.addEventListener('popstate', () => {
+      if (isClosingViaHistory) {
+        isClosingViaHistory = false;
+        return;
+      }
+      if (lightbox.classList.contains('open')) {
+        hideLightbox();
+        hasPushedHistory = false;
+      }
     });
   }
 </script>
